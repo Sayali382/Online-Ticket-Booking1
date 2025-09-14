@@ -3,6 +3,8 @@ import { useParams, Link } from 'react-router-dom';
 import { Clock, Calendar, Users, MapPin, ArrowLeft } from 'lucide-react';
 import { eventsAPI, showtimesAPI } from '../services/api';
 import useAuthStore from '../store/authStore';
+import ReviewForm from '../components/ReviewForm';
+import ReviewList from '../components/ReviewList';
 
 const EventDetail = () => {
   const { id } = useParams();
@@ -10,6 +12,7 @@ const EventDetail = () => {
   const [showtimes, setShowtimes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedDate, setSelectedDate] = useState('');
+  const [reviewsKey, setReviewsKey] = useState(0);
   const { isAuthenticated } = useAuthStore();
 
   useEffect(() => {
@@ -71,6 +74,10 @@ const EventDetail = () => {
     return showtimes.filter(st => 
       new Date(st.startTime).toISOString().split('T')[0] === date
     );
+  };
+
+  const handleReviewAdded = () => {
+    setReviewsKey(prev => prev + 1);
   };
 
   if (loading) {
@@ -235,6 +242,20 @@ const EventDetail = () => {
               </div>
             </div>
           </div>
+        </div>
+
+        {/* Reviews Section */}
+        <div className="mt-8">
+          <ReviewList key={reviewsKey} eventId={event._id} />
+          
+          {isAuthenticated && (
+            <div className="mt-6">
+              <ReviewForm 
+                eventId={event._id} 
+                onReviewAdded={handleReviewAdded}
+              />
+            </div>
+          )}
         </div>
       </div>
     </div>

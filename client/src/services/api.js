@@ -53,13 +53,13 @@ export const authAPI = {
 
 // Movies API
 export const moviesAPI = {
-  getAll: () => api.get('/movies'),
+  getAll: (params = '') => api.get(`/movies${params}`),
   getById: (id) => api.get(`/movies/${id}`),
 };
 
 // Events API
 export const eventsAPI = {
-  getAll: () => api.get('/events'),
+  getAll: (params = '') => api.get(`/events${params}`),
   getById: (id) => api.get(`/events/${id}`),
 };
 
@@ -81,6 +81,23 @@ export const bookingsAPI = {
 export const venuesAPI = {
   getAll: () => api.get('/venues'),
   getById: (id) => api.get(`/venues/${id}`),
+};
+
+// Reviews API
+export const reviewsAPI = {
+  getByMovie: (movieId) => api.get(`/reviews?movieId=${movieId}`),
+  getByEvent: (eventId) => api.get(`/reviews?eventId=${eventId}`),
+  create: (reviewData) => api.post('/reviews', reviewData),
+  update: (id, reviewData) => api.put(`/reviews/${id}`, reviewData),
+  delete: (id) => api.delete(`/reviews/${id}`),
+};
+
+// Wishlist API
+export const wishlistAPI = {
+  getAll: () => api.get('/wishlist'),
+  add: (itemData) => api.post('/wishlist', itemData),
+  remove: (id) => api.delete(`/wishlist/${id}`),
+  check: (movieId, eventId) => api.get(`/wishlist/check?${movieId ? `movieId=${movieId}` : `eventId=${eventId}`}`),
 };
 
 export default api;

@@ -17,9 +17,7 @@ const Navbar = () => {
   const handleSearch = (e) => {
     e.preventDefault();
     if (searchQuery.trim()) {
-      // For now, just navigate to movies page
-      // In a real app, you'd implement search functionality
-      navigate('/movies');
+      navigate(`/search?q=${encodeURIComponent(searchQuery.trim())}`);
       setSearchQuery('');
     }
   };
@@ -71,6 +69,12 @@ const Navbar = () => {
           <div className="hidden md:flex items-center space-x-4">
             {isAuthenticated ? (
               <div className="flex items-center space-x-4">
+                <Link
+                  to="/wishlist"
+                  className="text-gray-700 hover:text-primary-600 transition-colors"
+                >
+                  Wishlist
+                </Link>
                 <Link
                   to="/profile"
                   className="flex items-center space-x-2 text-gray-700 hover:text-primary-600 transition-colors"
@@ -151,6 +155,13 @@ const Navbar = () => {
 
               {isAuthenticated ? (
                 <>
+                  <Link
+                    to="/wishlist"
+                    className="block px-3 py-2 text-gray-700 hover:text-primary-600"
+                    onClick={() => setIsMenuOpen(false)}
+                  >
+                    Wishlist
+                  </Link>
                   <Link
                     to="/profile"
                     className="block px-3 py-2 text-gray-700 hover:text-primary-600"

@@ -4,11 +4,34 @@ const Event = require('../models/Event');
 const router = express.Router();
 
 // @route   GET /api/events
-// @desc    Get all events
+// @desc    Get all events or search events
 // @access  Public
 router.get('/', async (req, res) => {
   try {
-    const events = await Event.find({ isActive: true }).sort({ eventDate: 1 });
+    const { search, eventType, ageRestriction } = req.query;
+    let query = { isActive: true };
+
+    // Add search functionality
+    if (search) {
+      query.$or = [
+        { title: { $regex: search, $options: 'i' } },
+        { description: { $regex: search, $options: 'i' } },
+        { performers: { $in: [new RegExp(search, 'i')] } },
+        { eventType: { $regex: search, $options: 'i' } }
+      ];
+    }
+
+    // Add event type filter
+    if (eventType) {
+      query.eventType = { $regex: eventType, $options: 'i' };
+    }
+
+    // Add age restriction filter
+    if (ageRestriction) {
+      query.ageRestriction = ageRestriction;
+    }
+
+    const events = await Event.find(query).sort({ eventDate: 1 });
     res.json(events);
   } catch (error) {
     console.error('Get events error:', error);

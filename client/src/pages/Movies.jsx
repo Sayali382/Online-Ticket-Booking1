@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Star, Clock, Filter } from 'lucide-react';
 import { moviesAPI } from '../services/api';
+import WishlistButton from '../components/WishlistButton';
 
 const Movies = () => {
   const [movies, setMovies] = useState([]);
@@ -97,61 +98,64 @@ const Movies = () => {
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             {filteredMovies.map((movie) => (
-              <Link
-                key={movie._id}
-                to={`/movie/${movie._id}`}
-                className="group card hover:shadow-lg transition-shadow duration-300"
-              >
-                <div className="aspect-[2/3] overflow-hidden">
-                  <img
-                    src={movie.posterUrl}
-                    alt={movie.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                  />
+              <div key={movie._id} className="group card hover:shadow-lg transition-shadow duration-300 relative">
+                {/* Wishlist Button */}
+                <div className="absolute top-2 right-2 z-10">
+                  <WishlistButton movieId={movie._id} size="small" />
                 </div>
-                <div className="p-4">
-                  <h3 className="font-semibold text-gray-900 mb-2 line-clamp-2">
-                    {movie.title}
-                  </h3>
-                  
-                  <div className="flex items-center justify-between text-sm text-gray-600 mb-2">
-                    <span className="flex items-center">
-                      <Clock className="h-4 w-4 mr-1" />
-                      {formatDuration(movie.durationMinutes)}
-                    </span>
-                    <span className="flex items-center">
-                      <Star className="h-4 w-4 text-yellow-400 fill-current mr-1" />
-                      {movie.rating}
-                    </span>
-                  </div>
 
-                  <div className="flex flex-wrap gap-1 mb-3">
-                    {movie.genre.slice(0, 2).map((genre, index) => (
-                      <span
-                        key={index}
-                        className="px-2 py-1 bg-gray-100 text-gray-700 text-xs rounded"
-                      >
-                        {genre}
+                <Link to={`/movie/${movie._id}`}>
+                  <div className="aspect-[2/3] overflow-hidden">
+                    <img
+                      src={movie.posterUrl}
+                      alt={movie.title}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    />
+                  </div>
+                  <div className="p-4">
+                    <h3 className="font-semibold text-gray-900 mb-2 line-clamp-2">
+                      {movie.title}
+                    </h3>
+                    
+                    <div className="flex items-center justify-between text-sm text-gray-600 mb-2">
+                      <span className="flex items-center">
+                        <Clock className="h-4 w-4 mr-1" />
+                        {formatDuration(movie.durationMinutes)}
                       </span>
-                    ))}
-                    {movie.genre.length > 2 && (
-                      <span className="px-2 py-1 bg-gray-100 text-gray-700 text-xs rounded">
-                        +{movie.genre.length - 2}
+                      <span className="flex items-center">
+                        <Star className="h-4 w-4 text-yellow-400 fill-current mr-1" />
+                        {movie.rating}
                       </span>
-                    )}
-                  </div>
+                    </div>
 
-                  <p className="text-sm text-gray-600 line-clamp-3">
-                    {movie.synopsis}
-                  </p>
+                    <div className="flex flex-wrap gap-1 mb-3">
+                      {movie.genre.slice(0, 2).map((genre, index) => (
+                        <span
+                          key={index}
+                          className="px-2 py-1 bg-gray-100 text-gray-700 text-xs rounded"
+                        >
+                          {genre}
+                        </span>
+                      ))}
+                      {movie.genre.length > 2 && (
+                        <span className="px-2 py-1 bg-gray-100 text-gray-700 text-xs rounded">
+                          +{movie.genre.length - 2}
+                        </span>
+                      )}
+                    </div>
 
-                  <div className="mt-4">
-                    <span className="text-primary-600 font-medium">
-                      Book Tickets →
-                    </span>
+                    <p className="text-sm text-gray-600 line-clamp-3">
+                      {movie.synopsis}
+                    </p>
+
+                    <div className="mt-4">
+                      <span className="text-primary-600 font-medium">
+                        Book Tickets →
+                      </span>
+                    </div>
                   </div>
-                </div>
-              </Link>
+                </Link>
+              </div>
             ))}
           </div>
         )}

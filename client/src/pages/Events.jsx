@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Calendar, Clock, Filter, Users } from 'lucide-react';
 import { eventsAPI } from '../services/api';
+import WishlistButton from '../components/WishlistButton';
 
 const Events = () => {
   const [events, setEvents] = useState([]);
@@ -107,62 +108,65 @@ const Events = () => {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredEvents.map((event) => (
-              <Link
-                key={event._id}
-                to={`/event/${event._id}`}
-                className="group card hover:shadow-lg transition-shadow duration-300"
-              >
-                <div className="aspect-video overflow-hidden">
-                  <img
-                    src={event.bannerUrl}
-                    alt={event.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                  />
+              <div key={event._id} className="group card hover:shadow-lg transition-shadow duration-300 relative">
+                {/* Wishlist Button */}
+                <div className="absolute top-2 right-2 z-10">
+                  <WishlistButton eventId={event._id} size="small" />
                 </div>
-                <div className="p-6">
-                  <div className="flex items-center justify-between mb-3">
-                    <span className="px-3 py-1 bg-primary-100 text-primary-800 text-sm font-medium rounded-full">
-                      {event.eventType}
-                    </span>
-                    <span className="text-sm text-gray-500">
-                      {event.ageRestriction}
-                    </span>
+
+                <Link to={`/event/${event._id}`}>
+                  <div className="aspect-video overflow-hidden">
+                    <img
+                      src={event.bannerUrl}
+                      alt={event.title}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    />
                   </div>
-
-                  <h3 className="font-semibold text-gray-900 mb-2 line-clamp-2">
-                    {event.title}
-                  </h3>
-
-                  <div className="flex items-center text-sm text-gray-600 mb-3">
-                    <Calendar className="h-4 w-4 mr-2" />
-                    <span>{formatDate(event.eventDate)}</span>
-                    <Clock className="h-4 w-4 ml-4 mr-2" />
-                    <span>{formatDuration(event.durationMinutes)}</span>
-                  </div>
-
-                  {event.performers.length > 0 && (
-                    <div className="mb-3">
-                      <div className="flex items-center text-sm text-gray-600 mb-1">
-                        <Users className="h-4 w-4 mr-2" />
-                        <span className="font-medium">Performers:</span>
-                      </div>
-                      <p className="text-sm text-gray-600 line-clamp-2">
-                        {event.performers.join(', ')}
-                      </p>
+                  <div className="p-6">
+                    <div className="flex items-center justify-between mb-3">
+                      <span className="px-3 py-1 bg-primary-100 text-primary-800 text-sm font-medium rounded-full">
+                        {event.eventType}
+                      </span>
+                      <span className="text-sm text-gray-500">
+                        {event.ageRestriction}
+                      </span>
                     </div>
-                  )}
 
-                  <p className="text-sm text-gray-600 line-clamp-3 mb-4">
-                    {event.description}
-                  </p>
+                    <h3 className="font-semibold text-gray-900 mb-2 line-clamp-2">
+                      {event.title}
+                    </h3>
 
-                  <div className="flex items-center justify-between">
-                    <span className="text-primary-600 font-medium">
-                      Book Tickets →
-                    </span>
+                    <div className="flex items-center text-sm text-gray-600 mb-3">
+                      <Calendar className="h-4 w-4 mr-2" />
+                      <span>{formatDate(event.eventDate)}</span>
+                      <Clock className="h-4 w-4 ml-4 mr-2" />
+                      <span>{formatDuration(event.durationMinutes)}</span>
+                    </div>
+
+                    {event.performers.length > 0 && (
+                      <div className="mb-3">
+                        <div className="flex items-center text-sm text-gray-600 mb-1">
+                          <Users className="h-4 w-4 mr-2" />
+                          <span className="font-medium">Performers:</span>
+                        </div>
+                        <p className="text-sm text-gray-600 line-clamp-2">
+                          {event.performers.join(', ')}
+                        </p>
+                      </div>
+                    )}
+
+                    <p className="text-sm text-gray-600 line-clamp-3 mb-4">
+                      {event.description}
+                    </p>
+
+                    <div className="flex items-center justify-between">
+                      <span className="text-primary-600 font-medium">
+                        Book Tickets →
+                      </span>
+                    </div>
                   </div>
-                </div>
-              </Link>
+                </Link>
+              </div>
             ))}
           </div>
         )}

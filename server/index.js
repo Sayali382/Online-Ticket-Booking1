@@ -22,6 +22,8 @@ app.use('/api/events', require('./routes/events'));
 app.use('/api/showtimes', require('./routes/showtimes'));
 app.use('/api/bookings', require('./routes/bookings'));
 app.use('/api/venues', require('./routes/venues'));
+app.use('/api/reviews', require('./routes/reviews'));
+app.use('/api/wishlist', require('./routes/wishlist'));
 
 // Health check route
 app.get('/api/health', (req, res) => {

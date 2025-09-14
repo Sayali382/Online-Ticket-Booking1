@@ -7,6 +7,7 @@ const Home = () => {
   const [featuredMovies, setFeaturedMovies] = useState([]);
   const [upcomingEvents, setUpcomingEvents] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [currentMovieIndex, setCurrentMovieIndex] = useState(0);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -27,6 +28,19 @@ const Home = () => {
 
     fetchData();
   }, []);
+
+  // Auto-rotate movie backgrounds
+  useEffect(() => {
+    if (featuredMovies.length > 0) {
+      const interval = setInterval(() => {
+        setCurrentMovieIndex((prevIndex) => 
+          (prevIndex + 1) % featuredMovies.length
+        );
+      }, 5000); // Change every 5 seconds
+
+      return () => clearInterval(interval);
+    }
+  }, [featuredMovies]);
 
   const formatDuration = (minutes) => {
     const hours = Math.floor(minutes / 60);
@@ -53,34 +67,91 @@ const Home = () => {
   return (
     <div className="min-h-screen">
       {/* Hero Section */}
-      <section className="relative h-96 md:h-[500px] bg-gradient-to-r from-primary-600 to-primary-800">
-        <div className="absolute inset-0 bg-black opacity-40"></div>
+      <section className="relative h-96 md:h-[600px] overflow-hidden">
+        {/* Dynamic Movie Background */}
+        {featuredMovies.length > 0 && (
+          <div className="absolute inset-0 transition-all duration-1000 ease-in-out">
+            <img
+              src={featuredMovies[currentMovieIndex]?.bannerUrl}
+              alt={featuredMovies[currentMovieIndex]?.title}
+              className="w-full h-full object-cover object-center"
+              style={{
+                filter: 'brightness(0.4)',
+                imageRendering: 'high-quality'
+              }}
+            />
+          </div>
+        )}
+        
+        {/* Gradient Overlay */}
+        <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/60 to-black/40"></div>
+        
+        {/* Movie Indicators */}
+        {featuredMovies.length > 1 && (
+          <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 flex space-x-2">
+            {featuredMovies.map((_, index) => (
+              <button
+                key={index}
+                onClick={() => setCurrentMovieIndex(index)}
+                className={`w-3 h-3 rounded-full transition-all duration-300 ${
+                  index === currentMovieIndex 
+                    ? 'bg-primary-400 scale-125' 
+                    : 'bg-white/50 hover:bg-white/75'
+                }`}
+              />
+            ))}
+          </div>
+        )}
+        
+        {/* Content */}
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-full flex items-center">
-          <div className="text-white">
-            <h1 className="text-4xl md:text-6xl font-bold mb-4">
-              Welcome to ShowTime
+          <div className="text-white max-w-3xl">
+            <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold mb-6 leading-tight">
+              Welcome to <span className="text-primary-400">ShowTime</span>
             </h1>
-            <p className="text-xl md:text-2xl mb-8 text-gray-200">
+            <p className="text-xl md:text-2xl lg:text-3xl mb-8 text-gray-200 leading-relaxed">
               Book tickets for the latest movies and exciting events
             </p>
+            <p className="text-lg md:text-xl mb-10 text-gray-300 max-w-2xl">
+              Experience the magic of cinema and live entertainment. From blockbuster movies to unforgettable concerts and shows.
+            </p>
+            
+            {/* Current Movie Info */}
+            {featuredMovies.length > 0 && (
+              <div className="mb-8 p-4 bg-black/30 rounded-lg backdrop-blur-sm border border-white/20">
+                <h3 className="text-2xl font-bold text-primary-400 mb-2">
+                  Now Showing: {featuredMovies[currentMovieIndex]?.title}
+                </h3>
+                <div className="flex items-center space-x-4 text-sm">
+                  <span className="flex items-center">
+                    <Star className="h-4 w-4 text-yellow-400 fill-current mr-1" />
+                    {featuredMovies[currentMovieIndex]?.rating}
+                  </span>
+                  <span>{featuredMovies[currentMovieIndex]?.genre[0]}</span>
+                  <span>{formatDuration(featuredMovies[currentMovieIndex]?.durationMinutes)}</span>
+                </div>
+              </div>
+            )}
+            
             <div className="flex flex-col sm:flex-row gap-4">
               <Link
                 to="/movies"
-                className="inline-flex items-center px-6 py-3 bg-white text-primary-600 font-semibold rounded-lg hover:bg-gray-100 transition-colors"
+                className="inline-flex items-center px-8 py-4 bg-primary-600 text-white font-semibold rounded-lg hover:bg-primary-700 transition-all duration-300 transform hover:scale-105 shadow-lg"
               >
-                <Play className="mr-2 h-5 w-5" />
+                <Play className="mr-3 h-6 w-6" />
                 Browse Movies
               </Link>
               <Link
                 to="/events"
-                className="inline-flex items-center px-6 py-3 border-2 border-white text-white font-semibold rounded-lg hover:bg-white hover:text-primary-600 transition-colors"
+                className="inline-flex items-center px-8 py-4 border-2 border-white text-white font-semibold rounded-lg hover:bg-white hover:text-primary-600 transition-all duration-300 transform hover:scale-105"
               >
-                <Calendar className="mr-2 h-5 w-5" />
+                <Calendar className="mr-3 h-6 w-6" />
                 View Events
               </Link>
             </div>
           </div>
         </div>
+        
       </section>
 
       {/* Now Showing Movies */}

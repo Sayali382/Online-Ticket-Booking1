@@ -3,6 +3,8 @@ import { useParams, Link } from 'react-router-dom';
 import { Clock, Star, Calendar, Users, ArrowLeft } from 'lucide-react';
 import { moviesAPI, showtimesAPI } from '../services/api';
 import useAuthStore from '../store/authStore';
+import ReviewForm from '../components/ReviewForm';
+import ReviewList from '../components/ReviewList';
 
 const MovieDetail = () => {
   const { id } = useParams();
@@ -10,6 +12,7 @@ const MovieDetail = () => {
   const [showtimes, setShowtimes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedDate, setSelectedDate] = useState('');
+  const [reviewsKey, setReviewsKey] = useState(0);
   const { isAuthenticated } = useAuthStore();
 
   useEffect(() => {
@@ -71,6 +74,10 @@ const MovieDetail = () => {
     return showtimes.filter(st => 
       new Date(st.startTime).toISOString().split('T')[0] === date
     );
+  };
+
+  const handleReviewAdded = () => {
+    setReviewsKey(prev => prev + 1);
   };
 
   if (loading) {
@@ -241,6 +248,20 @@ const MovieDetail = () => {
               </div>
             </div>
           </div>
+        </div>
+
+        {/* Reviews Section */}
+        <div className="mt-8">
+          <ReviewList key={reviewsKey} movieId={movie._id} />
+          
+          {isAuthenticated && (
+            <div className="mt-6">
+              <ReviewForm 
+                movieId={movie._id} 
+                onReviewAdded={handleReviewAdded}
+              />
+            </div>
+          )}
         </div>
       </div>
     </div>

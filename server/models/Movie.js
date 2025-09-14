@@ -17,6 +17,10 @@ const movieSchema = new mongoose.Schema({
     required: [true, 'Poster URL is required'],
     default: 'https://via.placeholder.com/500x750/1f2937/ffffff?text=Movie+Poster'
   },
+  bannerUrl: {
+    type: String,
+    default: 'https://via.placeholder.com/1920x600/1f2937/ffffff?text=Movie+Banner'
+  },
   durationMinutes: {
     type: Number,
     required: [true, 'Duration is required'],

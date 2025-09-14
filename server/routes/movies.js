@@ -4,11 +4,34 @@ const Movie = require('../models/Movie');
 const router = express.Router();
 
 // @route   GET /api/movies
-// @desc    Get all movies
+// @desc    Get all movies or search movies
 // @access  Public
 router.get('/', async (req, res) => {
   try {
-    const movies = await Movie.find({ isActive: true }).sort({ releaseDate: -1 });
+    const { search, genre, rating } = req.query;
+    let query = { isActive: true };
+
+    // Add search functionality
+    if (search) {
+      query.$or = [
+        { title: { $regex: search, $options: 'i' } },
+        { synopsis: { $regex: search, $options: 'i' } },
+        { cast: { $in: [new RegExp(search, 'i')] } },
+        { genre: { $in: [new RegExp(search, 'i')] } }
+      ];
+    }
+
+    // Add genre filter
+    if (genre) {
+      query.genre = { $in: [new RegExp(genre, 'i')] };
+    }
+
+    // Add rating filter
+    if (rating) {
+      query.rating = rating;
+    }
+
+    const movies = await Movie.find(query).sort({ releaseDate: -1 });
     res.json(movies);
   } catch (error) {
     console.error('Get movies error:', error);

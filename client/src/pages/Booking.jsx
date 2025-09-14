@@ -86,13 +86,73 @@ const Booking = () => {
   };
 
   const handlePaymentChange = (e) => {
+    const { name, value } = e.target;
+    
+    let formattedValue = value;
+    
+    // Format card number (add spaces every 4 digits)
+    if (name === 'cardNumber') {
+      const cleaned = value.replace(/\D/g, '');
+      formattedValue = cleaned.replace(/(\d{4})(?=\d)/g, '$1 ');
+    }
+    
+    // Format expiry date (MM/YY)
+    if (name === 'expiryDate') {
+      const cleaned = value.replace(/\D/g, '');
+      if (cleaned.length >= 2) {
+        formattedValue = cleaned.substring(0, 2) + '/' + cleaned.substring(2, 4);
+      } else {
+        formattedValue = cleaned;
+      }
+    }
+    
+    // Limit CVV to 3 digits
+    if (name === 'cvv') {
+      formattedValue = value.replace(/\D/g, '').substring(0, 3);
+    }
+    
     setPaymentData({
       ...paymentData,
-      [e.target.name]: e.target.value
+      [name]: formattedValue
     });
   };
 
+  const validatePaymentForm = () => {
+    const errors = {};
+    
+    // Validate card number (16 digits)
+    const cardNumber = paymentData.cardNumber.replace(/\s/g, '');
+    if (!cardNumber || cardNumber.length !== 16) {
+      errors.cardNumber = 'Card number must be 16 digits';
+    }
+    
+    // Validate expiry date (MM/YY format)
+    const expiryRegex = /^(0[1-9]|1[0-2])\/\d{2}$/;
+    if (!paymentData.expiryDate || !expiryRegex.test(paymentData.expiryDate)) {
+      errors.expiryDate = 'Please enter a valid expiry date (MM/YY)';
+    }
+    
+    // Validate CVV (3 digits)
+    if (!paymentData.cvv || paymentData.cvv.length !== 3) {
+      errors.cvv = 'CVV must be 3 digits';
+    }
+    
+    // Validate cardholder name
+    if (!paymentData.cardName || paymentData.cardName.trim().length < 2) {
+      errors.cardName = 'Please enter a valid cardholder name';
+    }
+    
+    return errors;
+  };
+
   const handleConfirmBooking = async () => {
+    // Validate payment form
+    const errors = validatePaymentForm();
+    if (Object.keys(errors).length > 0) {
+      alert('Please fix the following errors:\n' + Object.values(errors).join('\n'));
+      return;
+    }
+    
     setBookingLoading(true);
     try {
       await bookingsAPI.create({
@@ -277,8 +337,11 @@ const Booking = () => {
                         value={paymentData.cardNumber}
                         onChange={handlePaymentChange}
                         placeholder="1234 5678 9012 3456"
+                        maxLength="19"
                         className="input-field"
+                        required
                       />
+                      <p className="text-xs text-gray-500 mt-1">Enter 16-digit card number</p>
                     </div>
                     
                     <div className="grid grid-cols-2 gap-4">
@@ -292,8 +355,11 @@ const Booking = () => {
                           value={paymentData.expiryDate}
                           onChange={handlePaymentChange}
                           placeholder="MM/YY"
+                          maxLength="5"
                           className="input-field"
+                          required
                         />
+                        <p className="text-xs text-gray-500 mt-1">Format: MM/YY</p>
                       </div>
                       <div>
                         <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -305,8 +371,11 @@ const Booking = () => {
                           value={paymentData.cvv}
                           onChange={handlePaymentChange}
                           placeholder="123"
+                          maxLength="3"
                           className="input-field"
+                          required
                         />
+                        <p className="text-xs text-gray-500 mt-1">3-digit security code</p>
                       </div>
                     </div>
                     
@@ -321,7 +390,9 @@ const Booking = () => {
                         onChange={handlePaymentChange}
                         placeholder="John Doe"
                         className="input-field"
+                        required
                       />
+                      <p className="text-xs text-gray-500 mt-1">Name as it appears on card</p>
                     </div>
                   </div>
 
